@@ -7,7 +7,7 @@ class AppointmentProvider extends ChangeNotifier {
 
   List<Appointment> _appointments = [];
   bool _isLoading = false;
-  String _distributorUsername = 'alex_herba';
+  final String _distributorUsername = 'alex_herba';
   int _slotDurationMinutes = 30;
 
   AppointmentProvider(this._repository) {

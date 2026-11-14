@@ -65,7 +65,10 @@ class DashboardHeader extends StatelessWidget {
                           builder: (ctx) => CompanySelectorSheet(
                             companies: commons.companies,
                             selectedCompanyId: commons.selectedCompanyId,
-                            onSelect: (id) => commons.setSelectedCompany(id),
+                            onSelect: (id) {
+                              commons.setSelectedCompany(id);
+                              contacts.setCompany(id);
+                            },
                           ),
                         );
                       },

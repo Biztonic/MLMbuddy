@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mlmbuddy/data/repositories/mock_appointment_repository.dart';
-import 'package:mlmbuddy/domain/models/appointment.dart';
 import 'package:mlmbuddy/presentation/providers/appointment_provider.dart';
 
 void main() {

@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:mlmbuddy/core/tokens/app_colors.dart';
 import 'package:mlmbuddy/core/tokens/app_radius.dart';
 import 'package:mlmbuddy/core/tokens/app_spacing.dart';
 import 'package:mlmbuddy/core/tokens/app_typography.dart';
+import 'package:mlmbuddy/core/utils/whatsapp_helper.dart';
 import 'package:mlmbuddy/domain/models/contact_lead.dart';
 import 'package:mlmbuddy/presentation/providers/contact_provider.dart';
 import 'package:mlmbuddy/presentation/screens/contact_detail_screen.dart';
@@ -160,19 +162,24 @@ class PureListScreen extends StatelessWidget {
                                 builder: (_) => ContactDetailScreen(
                                   contact: contact,
                                   onUpdate: (updated) => contactProvider.updateContact(updated),
-                                  onWhatsAppLaunch: () {
-                                    // Handled by Outreach runner
+                                  onWhatsAppLaunch: () async {
+                                    final text = 'Hi ${contact.name.split(' ').first}! Hope you are having a wonderful day.';
+                                    await WhatsAppHelper.launchWhatsApp(phone: contact.phone, message: text);
                                   },
                                 ),
                               ),
                             );
                           },
-                          onWhatsAppTap: () {
-                            if (onStartOutreach != null) {
-                              onStartOutreach!();
+                          onWhatsAppTap: () async {
+                            final text = 'Hi ${contact.name.split(' ').first}! Hope you are having a wonderful day.';
+                            await WhatsAppHelper.launchWhatsApp(phone: contact.phone, message: text);
+                          },
+                          onPhoneTap: () async {
+                            final uri = Uri.parse('tel:${contact.phone.replaceAll(' ', '')}');
+                            if (await canLaunchUrl(uri)) {
+                              await launchUrl(uri);
                             }
                           },
-                          onPhoneTap: () {},
                         );
                       },
                     ),

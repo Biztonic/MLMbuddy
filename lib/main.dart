@@ -68,7 +68,8 @@ class _MlmBuddyAppState extends State<MlmBuddyApp> {
         ),
         ChangeNotifierProxyProvider<ContactProvider, OutreachProvider>(
           create: (ctx) => OutreachProvider(ctx.read<ContactProvider>()),
-          update: (_, contactProv, outreachProv) => outreachProv ?? OutreachProvider(contactProv),
+          update: (_, contactProv, outreachProv) =>
+              (outreachProv ?? OutreachProvider(contactProv))..buildQueue(),
         ),
       ],
       child: MaterialApp(

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:mlmbuddy/core/tokens/app_colors.dart';
 import 'package:mlmbuddy/core/tokens/app_radius.dart';
 import 'package:mlmbuddy/core/tokens/app_spacing.dart';
@@ -132,7 +133,12 @@ class _ContactDetailScreenState extends State<ContactDetailScreen> {
                 IconButton.filledTonal(
                   icon: const Icon(Icons.phone_rounded),
                   tooltip: 'Call Phone',
-                  onPressed: () {},
+                  onPressed: () async {
+                    final uri = Uri.parse('tel:${_contact.phone.replaceAll(' ', '')}');
+                    if (await canLaunchUrl(uri)) {
+                      await launchUrl(uri);
+                    }
+                  },
                 ),
               ],
             ),

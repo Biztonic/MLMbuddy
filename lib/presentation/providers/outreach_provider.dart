@@ -33,12 +33,28 @@ class OutreachProvider extends ChangeNotifier {
 
   void buildQueue() {
     final contacts = _contactProvider.contacts;
-    // Prioritize due follow-ups, then repurchases, then shares
-    final followUps = contacts.where((c) => c.stage == PipelineStage.followUp).toList();
-    final repurchases = contacts.where((c) => c.stage == PipelineStage.repurchase).toList();
-    final shares = contacts.where((c) => c.stage == PipelineStage.share).toList();
+    final now = DateTime.now();
+
+    // Prioritize contacts where follow-up or repurchase is due
+    final followUps = contacts.where((c) {
+      if (c.stage != PipelineStage.followUp) return false;
+      return c.nextActionDue == null || c.nextActionDue!.isBefore(now.add(const Duration(hours: 1)));
+    }).toList();
+
+    final repurchases = contacts.where((c) {
+      if (c.stage != PipelineStage.repurchase) return false;
+      return c.repurchaseDueDate == null || c.repurchaseDueDate!.isBefore(now.add(const Duration(days: 3)));
+    }).toList();
+
+    final shares = contacts.where((c) {
+      if (c.stage != PipelineStage.share) return false;
+      return c.lastContactedAt == null || (c.nextActionDue != null && c.nextActionDue!.isBefore(now.add(const Duration(hours: 1))));
+    }).toList();
 
     _queue = [...followUps, ...repurchases, ...shares];
+    if (_queue.isEmpty && contacts.isNotEmpty) {
+      _queue = contacts.where((c) => c.stage != PipelineStage.convert).toList();
+    }
     _currentIndex = 0;
     _updateSelectedTemplateForCurrent();
     notifyListeners();

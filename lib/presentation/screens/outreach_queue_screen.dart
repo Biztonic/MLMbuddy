@@ -154,7 +154,9 @@ class OutreachQueueScreen extends StatelessWidget {
                   return Container(
                     padding: const EdgeInsets.all(AppSpacing.md),
                     decoration: BoxDecoration(
-                      color: isCurrent ? AppColors.indigo50 : Colors.white,
+                      color: isCurrent
+                          ? AppColors.indigo50
+                          : (Theme.of(context).cardTheme.color ?? Theme.of(context).colorScheme.surface),
                       borderRadius: AppRadius.roundedLg,
                       border: Border.all(
                         color: isCurrent ? AppColors.primary : AppColors.borderLight,

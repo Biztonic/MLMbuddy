@@ -11,6 +11,7 @@ class ContactCard extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onWhatsAppTap;
   final VoidCallback? onPhoneTap;
+  final VoidCallback? onMoveStage;
 
   const ContactCard({
     super.key,
@@ -18,6 +19,7 @@ class ContactCard extends StatelessWidget {
     required this.onTap,
     required this.onWhatsAppTap,
     this.onPhoneTap,
+    this.onMoveStage,
   });
 
   String _stageLabel(PipelineStage stage) {
@@ -122,20 +124,36 @@ class ContactCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: stageColor.withAlpha(25),
-                      borderRadius: AppRadius.roundedFull,
-                      border: Border.all(color: stageColor.withAlpha(50)),
-                    ),
-                    child: Text(
-                      _stageLabel(contact.stage),
-                      style: AppTypography.label.copyWith(
-                        color: stageColor,
-                        fontSize: 10,
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(
+                          color: stageColor.withAlpha(25),
+                          borderRadius: AppRadius.roundedFull,
+                          border: Border.all(color: stageColor.withAlpha(50)),
+                        ),
+                        child: Text(
+                          _stageLabel(contact.stage),
+                          style: AppTypography.label.copyWith(
+                            color: stageColor,
+                            fontSize: 10,
+                          ),
+                        ),
                       ),
-                    ),
+                      if (onMoveStage != null) ...[
+                        const SizedBox(width: 6),
+                        TextButton.icon(
+                          style: TextButton.styleFrom(
+                            visualDensity: VisualDensity.compact,
+                            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          ),
+                          icon: const Icon(Icons.swap_horiz_rounded, size: 14),
+                          label: const Text('Move', style: TextStyle(fontSize: 11)),
+                          onPressed: onMoveStage,
+                        ),
+                      ],
+                    ],
                   ),
                   Row(
                     children: [

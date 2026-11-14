@@ -4,6 +4,7 @@ import 'package:mlmbuddy/core/tokens/app_colors.dart';
 import 'package:mlmbuddy/core/tokens/app_radius.dart';
 import 'package:mlmbuddy/core/tokens/app_spacing.dart';
 import 'package:mlmbuddy/core/tokens/app_typography.dart';
+import 'package:mlmbuddy/core/utils/whatsapp_helper.dart';
 import 'package:mlmbuddy/domain/models/contact_lead.dart';
 import 'package:mlmbuddy/presentation/providers/contact_provider.dart';
 import 'package:mlmbuddy/presentation/screens/contact_detail_screen.dart';
@@ -205,27 +206,14 @@ class _StageLeadList extends StatelessWidget {
                   itemCount: leads.length,
                   itemBuilder: (context, index) {
                     final lead = leads[index];
-                    return Stack(
-                      children: [
-                        ContactCard(
-                          contact: lead,
-                          onTap: () => onContactTap(lead),
-                          onWhatsAppTap: () => onAdvanceStage(lead),
-                        ),
-                        Positioned(
-                          right: 28,
-                          bottom: 18,
-                          child: TextButton.icon(
-                            style: TextButton.styleFrom(
-                              visualDensity: VisualDensity.compact,
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                            ),
-                            icon: const Icon(Icons.arrow_forward_rounded, size: 14),
-                            label: const Text('Move Stage', style: TextStyle(fontSize: 11)),
-                            onPressed: () => onAdvanceStage(lead),
-                          ),
-                        ),
-                      ],
+                    return ContactCard(
+                      contact: lead,
+                      onTap: () => onContactTap(lead),
+                      onWhatsAppTap: () {
+                        final text = 'Hi ${lead.name.split(' ').first}! Hope you are doing great. Wanted to quickly connect with you.';
+                        WhatsAppHelper.launchWhatsApp(phone: lead.phone, message: text);
+                      },
+                      onMoveStage: () => onAdvanceStage(lead),
                     );
                   },
                 ),

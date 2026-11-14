@@ -159,7 +159,7 @@ class AppointmentScreen extends StatelessWidget {
                   return Container(
                     padding: const EdgeInsets.all(AppSpacing.md),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: Theme.of(context).cardTheme.color ?? Theme.of(context).colorScheme.surface,
                       borderRadius: AppRadius.roundedLg,
                       border: Border.all(color: AppColors.borderLight),
                     ),
