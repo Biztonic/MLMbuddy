@@ -42,8 +42,11 @@ class _ContactPickerDialogState extends State<ContactPickerDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Dialog(
       shape: const RoundedRectangleBorder(borderRadius: AppRadius.roundedXl),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 500, maxHeight: 650),
         child: Padding(
@@ -77,7 +80,7 @@ class _ContactPickerDialogState extends State<ContactPickerDialog> {
                   prefixIcon: const Icon(Icons.search_rounded, size: 20),
                   contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                   filled: true,
-                  fillColor: AppColors.slate100,
+                  fillColor: isDark ? AppColors.slate800 : AppColors.slate100,
                   border: OutlineInputBorder(
                     borderRadius: AppRadius.roundedMd,
                     borderSide: BorderSide.none,
@@ -92,15 +95,19 @@ class _ContactPickerDialogState extends State<ContactPickerDialog> {
                   Expanded(
                     child: DropdownButtonFormField<WarmthLevel>(
                       value: _selectedWarmth,
-                      decoration: const InputDecoration(
-                        labelText: 'Initial Warmth',
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: 'Warmth',
                         isDense: true,
-                        contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        fillColor: isDark ? AppColors.slate800 : AppColors.slate100,
+                        filled: true,
+                        border: OutlineInputBorder(borderRadius: AppRadius.roundedMd, borderSide: BorderSide.none),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                       ),
                       items: const [
-                        DropdownMenuItem(value: WarmthLevel.hot, child: Text('🔥 Hot Lead')),
-                        DropdownMenuItem(value: WarmthLevel.warm, child: Text('☀️ Warm Lead')),
-                        DropdownMenuItem(value: WarmthLevel.cold, child: Text('❄️ Cold Lead')),
+                        DropdownMenuItem(value: WarmthLevel.hot, child: Text('🔥 Hot', overflow: TextOverflow.ellipsis)),
+                        DropdownMenuItem(value: WarmthLevel.warm, child: Text('☀️ Warm', overflow: TextOverflow.ellipsis)),
+                        DropdownMenuItem(value: WarmthLevel.cold, child: Text('❄️ Cold', overflow: TextOverflow.ellipsis)),
                       ],
                       onChanged: (val) {
                         if (val != null) setState(() => _selectedWarmth = val);
@@ -111,14 +118,18 @@ class _ContactPickerDialogState extends State<ContactPickerDialog> {
                   Expanded(
                     child: DropdownButtonFormField<FocusArea>(
                       value: _selectedFocus,
-                      decoration: const InputDecoration(
-                        labelText: 'Target Track',
+                      isExpanded: true,
+                      decoration: InputDecoration(
+                        labelText: 'Track',
                         isDense: true,
-                        contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                        fillColor: isDark ? AppColors.slate800 : AppColors.slate100,
+                        filled: true,
+                        border: OutlineInputBorder(borderRadius: AppRadius.roundedMd, borderSide: BorderSide.none),
+                        contentPadding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                       ),
                       items: const [
-                        DropdownMenuItem(value: FocusArea.product, child: Text('📦 Product Buyer')),
-                        DropdownMenuItem(value: FocusArea.business, child: Text('💼 Business Recruit')),
+                        DropdownMenuItem(value: FocusArea.product, child: Text('📦 Product', overflow: TextOverflow.ellipsis)),
+                        DropdownMenuItem(value: FocusArea.business, child: Text('💼 Business', overflow: TextOverflow.ellipsis)),
                       ],
                       onChanged: (val) {
                         if (val != null) setState(() => _selectedFocus = val);
