@@ -4,6 +4,7 @@ import 'package:mlmbuddy/presentation/screens/company_commons_screen.dart';
 import 'package:mlmbuddy/presentation/screens/outreach_queue_screen.dart';
 import 'package:mlmbuddy/presentation/screens/pipeline_screen.dart';
 import 'package:mlmbuddy/presentation/screens/pure_list_screen.dart';
+import 'package:mlmbuddy/presentation/screens/social_content_screen.dart';
 import 'package:mlmbuddy/presentation/widgets/dashboard_header.dart';
 
 class HomeShell extends StatefulWidget {
@@ -29,6 +30,7 @@ class _HomeShellState extends State<HomeShell> {
       PureListScreen(onStartOutreach: () => setState(() => _currentIndex = 2)),
       PipelineScreen(onStartOutreach: () => setState(() => _currentIndex = 2)),
       const OutreachQueueScreen(),
+      const SocialContentScreen(),
       const CompanyCommonsScreen(),
       const AppointmentScreen(),
     ];
@@ -39,6 +41,7 @@ class _HomeShellState extends State<HomeShell> {
           DashboardHeader(
             onToggleTheme: widget.onToggleTheme,
             isDarkMode: widget.isDarkMode,
+            onOpenSocialHub: () => setState(() => _currentIndex = 3),
           ),
           Expanded(child: screens[_currentIndex]),
         ],
@@ -61,6 +64,11 @@ class _HomeShellState extends State<HomeShell> {
             icon: Icon(Icons.bolt_outlined),
             selectedIcon: Icon(Icons.bolt_rounded),
             label: 'Outreach',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.camera_alt_outlined),
+            selectedIcon: Icon(Icons.camera_alt_rounded),
+            label: 'Social',
           ),
           NavigationDestination(
             icon: Icon(Icons.hub_outlined),

@@ -8,7 +8,7 @@ class SocialContentProvider extends ChangeNotifier {
   List<SocialPost> _posts = [];
   bool _isLoading = false;
   String _companyId = 'herbalife';
-  String _distributorName = 'alex_herba';
+  final String _distributorName = 'alex_herba';
   SocialPostCategory? _selectedCategory;
   int _postsPublishedToday = 0;
 

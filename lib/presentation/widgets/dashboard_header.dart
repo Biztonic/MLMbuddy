@@ -4,19 +4,23 @@ import 'package:mlmbuddy/core/tokens/app_colors.dart';
 import 'package:mlmbuddy/core/tokens/app_radius.dart';
 import 'package:mlmbuddy/core/tokens/app_spacing.dart';
 import 'package:mlmbuddy/core/tokens/app_typography.dart';
+import 'package:mlmbuddy/presentation/providers/appointment_provider.dart';
 import 'package:mlmbuddy/presentation/providers/company_commons_provider.dart';
 import 'package:mlmbuddy/presentation/providers/contact_provider.dart';
 import 'package:mlmbuddy/presentation/providers/outreach_provider.dart';
+import 'package:mlmbuddy/presentation/providers/social_content_provider.dart';
 import 'package:mlmbuddy/presentation/widgets/company_selector_sheet.dart';
 
 class DashboardHeader extends StatelessWidget {
   final VoidCallback onToggleTheme;
   final bool isDarkMode;
+  final VoidCallback? onOpenSocialHub;
 
   const DashboardHeader({
     super.key,
     required this.onToggleTheme,
     required this.isDarkMode,
+    this.onOpenSocialHub,
   });
 
   @override
@@ -24,6 +28,8 @@ class DashboardHeader extends StatelessWidget {
     final commons = context.watch<CompanyCommonsProvider>();
     final contacts = context.watch<ContactProvider>();
     final outreach = context.watch<OutreachProvider>();
+    final social = context.watch<SocialContentProvider>();
+    final appointments = context.watch<AppointmentProvider>();
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
@@ -68,6 +74,7 @@ class DashboardHeader extends StatelessWidget {
                             onSelect: (id) {
                               commons.setSelectedCompany(id);
                               contacts.setCompany(id);
+                              social.loadPosts(id);
                             },
                           ),
                         );
@@ -85,6 +92,12 @@ class DashboardHeader extends StatelessWidget {
                   ],
                 ),
                 const Spacer(),
+                if (onOpenSocialHub != null)
+                  IconButton(
+                    icon: const Icon(Icons.camera_alt_outlined, size: 20, color: AppColors.instagram),
+                    tooltip: 'Daily Social Post Studio',
+                    onPressed: onOpenSocialHub,
+                  ),
                 IconButton(
                   icon: Icon(isDarkMode ? Icons.light_mode_rounded : Icons.dark_mode_rounded, size: 20),
                   tooltip: 'Toggle Theme',
@@ -94,25 +107,25 @@ class DashboardHeader extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
 
-            // Quick Stats Row
+            // Quick DMO Momentum Stats Row
             Row(
               children: [
                 _StatBadge(
-                  label: 'Pure Leads',
-                  value: '${contacts.contacts.length}',
+                  label: 'Outreach',
+                  value: '${outreach.completedToday}/${outreach.queue.length}',
                   color: AppColors.primary,
                 ),
                 const SizedBox(width: 8),
                 _StatBadge(
-                  label: 'Due Today',
-                  value: '${outreach.queue.length}',
-                  color: AppColors.amber600,
+                  label: '📸 Instagram',
+                  value: social.isDailyPostPublished ? 'Done' : 'Pending',
+                  color: social.isDailyPostPublished ? AppColors.emerald600 : AppColors.instagram,
                 ),
                 const SizedBox(width: 8),
                 _StatBadge(
-                  label: '🔥 Hot',
-                  value: '${contacts.hotCount}',
-                  color: AppColors.rose500,
+                  label: '📅 Meets',
+                  value: '${appointments.upcomingAppointments.length}',
+                  color: AppColors.amber600,
                 ),
               ],
             ),
@@ -148,7 +161,7 @@ class _StatBadge extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(label, style: AppTypography.label.copyWith(color: color, fontSize: 10)),
-            Text(value, style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 13)),
+            Text(value, style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 12)),
           ],
         ),
       ),
