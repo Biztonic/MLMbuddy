@@ -148,14 +148,18 @@ class _InstagramShareDialogState extends State<InstagramShareDialog> {
                   ),
                   onPressed: () async {
                     final caption = _captionController.text.trim();
-                    await InstagramHelper.copyAndLaunchInstagram(caption);
+                    final launched = await InstagramHelper.copyAndLaunchInstagram(caption);
                     widget.onPublished(widget.post.id);
 
                     if (!context.mounted) return;
                     Navigator.pop(context);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Caption copied to clipboard! Opening Instagram...'),
+                      SnackBar(
+                        content: Text(
+                          launched
+                              ? 'Caption copied to clipboard! Opening Instagram...'
+                              : 'Caption copied to clipboard! Please open Instagram to paste.',
+                        ),
                         backgroundColor: AppColors.instagram,
                       ),
                     );

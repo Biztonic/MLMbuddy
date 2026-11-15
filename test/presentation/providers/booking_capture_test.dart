@@ -64,4 +64,69 @@ void main() {
     expect(updated.notes, contains('Scheduled business discovery'));
     expect(updated.nextActionDue, slotTime);
   });
+
+  test('Booking deduplication matches 10-digit number across different country formats', () async {
+    final contactRepo = MockContactRepository();
+    final contactProvider = ContactProvider(contactRepo);
+    await contactProvider.loadContacts();
+
+    // Add a contact with +91 format
+    await contactProvider.addContact(
+      ContactLead(
+        id: 'test_lead_dedup',
+        name: 'Rohan Sharma',
+        phone: '+91 99887 76655',
+        companyId: 'herbalife',
+        warmth: WarmthLevel.warm,
+        stage: PipelineStage.share,
+        focus: FocusArea.product,
+        notes: 'Initial contact',
+        nextActionDue: DateTime.now().add(const Duration(days: 1)),
+      ),
+    );
+
+    final countBefore = contactProvider.contacts.length;
+    final slotTime = DateTime.now().add(const Duration(days: 3));
+
+    // Inbound booking with local 10-digit format and new email
+    await contactProvider.captureInboundBookingLead(
+      name: 'Rohan Sharma',
+      phone: '9988776655',
+      email: 'rohan.sharma@example.com',
+      notes: 'Consultation slot booked',
+      slotTime: slotTime,
+    );
+
+    // Should NOT create duplicate contact
+    expect(contactProvider.contacts.length, countBefore);
+    final updated = contactProvider.contacts.firstWhere((c) => c.id == 'test_lead_dedup');
+    expect(updated.email, 'rohan.sharma@example.com');
+    expect(updated.warmth, WarmthLevel.hot);
+    expect(updated.stage, PipelineStage.followUp);
+    expect(updated.notes, contains('Consultation slot booked'));
+  });
+
+  test('Booking with empty or short phone does not overwrite first contact in list', () async {
+    final contactRepo = MockContactRepository();
+    final contactProvider = ContactProvider(contactRepo);
+    await contactProvider.loadContacts();
+
+    final firstContact = contactProvider.contacts.first;
+    final firstContactOriginalNotes = firstContact.notes;
+    final countBefore = contactProvider.contacts.length;
+    final slotTime = DateTime.now().add(const Duration(days: 1));
+
+    // Booking with empty phone
+    await contactProvider.captureInboundBookingLead(
+      name: 'Anonymous Prospect',
+      phone: '',
+      notes: 'Unknown phone caller',
+      slotTime: slotTime,
+    );
+
+    // Should create new entry and NOT overwrite first contact
+    expect(contactProvider.contacts.length, countBefore + 1);
+    final preservedOriginal = contactProvider.contacts.firstWhere((c) => c.id == firstContact.id);
+    expect(preservedOriginal.notes, firstContactOriginalNotes);
+  });
 }

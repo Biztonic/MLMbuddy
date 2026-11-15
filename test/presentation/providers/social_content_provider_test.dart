@@ -23,5 +23,11 @@ void main() {
 
     await provider.markAsPublished(post.id);
     expect(provider.isDailyPostPublished, isTrue);
+    expect(provider.postsPublishedToday, 1);
+
+    // Re-loading posts retains published status
+    await provider.loadPosts('herbalife');
+    expect(provider.isDailyPostPublished, isTrue);
+    expect(provider.postsPublishedToday, 1);
   });
 }

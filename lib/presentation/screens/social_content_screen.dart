@@ -12,6 +12,25 @@ import 'package:mlmbuddy/presentation/widgets/social_post_card.dart';
 class SocialContentScreen extends StatelessWidget {
   const SocialContentScreen({super.key});
 
+  String _categoryLabel(SocialPostCategory category) {
+    switch (category) {
+      case SocialPostCategory.mondayMotivation:
+        return '⚡ Mon Motivation';
+      case SocialPostCategory.transformationTuesday:
+        return '🔥 Tue Transformation';
+      case SocialPostCategory.wellnessWednesday:
+        return '🥗 Wed Wellness';
+      case SocialPostCategory.opportunityThursday:
+        return '💼 Thu Opportunity';
+      case SocialPostCategory.festiveFriday:
+        return '🎉 Fri Festive';
+      case SocialPostCategory.weekendChallenge:
+        return '🏃 Sat Challenge';
+      case SocialPostCategory.communitySunday:
+        return '🌱 Sun Reset';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final social = context.watch<SocialContentProvider>();
@@ -100,36 +119,18 @@ class SocialContentScreen extends StatelessWidget {
                           selected: social.selectedCategory == null,
                           onSelected: (_) => social.setCategoryFilter(null),
                         ),
-                        const SizedBox(width: 6),
-                        FilterChip(
-                          label: const Text('⚡ Motivation'),
-                          selected: social.selectedCategory == SocialPostCategory.mondayMotivation,
-                          onSelected: (_) => social.setCategoryFilter(
-                            social.selectedCategory == SocialPostCategory.mondayMotivation
-                                ? null
-                                : SocialPostCategory.mondayMotivation,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        FilterChip(
-                          label: const Text('🔥 Transformation'),
-                          selected: social.selectedCategory == SocialPostCategory.transformationTuesday,
-                          onSelected: (_) => social.setCategoryFilter(
-                            social.selectedCategory == SocialPostCategory.transformationTuesday
-                                ? null
-                                : SocialPostCategory.transformationTuesday,
-                          ),
-                        ),
-                        const SizedBox(width: 6),
-                        FilterChip(
-                          label: const Text('💼 Opportunity'),
-                          selected: social.selectedCategory == SocialPostCategory.opportunityThursday,
-                          onSelected: (_) => social.setCategoryFilter(
-                            social.selectedCategory == SocialPostCategory.opportunityThursday
-                                ? null
-                                : SocialPostCategory.opportunityThursday,
-                          ),
-                        ),
+                        ...SocialPostCategory.values.map((cat) {
+                          return Padding(
+                            padding: const EdgeInsets.only(left: 6),
+                            child: FilterChip(
+                              label: Text(_categoryLabel(cat)),
+                              selected: social.selectedCategory == cat,
+                              onSelected: (_) => social.setCategoryFilter(
+                                social.selectedCategory == cat ? null : cat,
+                              ),
+                            ),
+                          );
+                        }),
                       ],
                     ),
                   ),

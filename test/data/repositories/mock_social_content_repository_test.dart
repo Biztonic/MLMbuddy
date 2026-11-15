@@ -21,4 +21,21 @@ void main() {
     expect(post, isNotNull);
     expect(post!.dayOfWeek, today);
   });
+
+  test('MockSocialContentRepository strictly isolates company content', () async {
+    final repo = MockSocialContentRepository();
+    final vestigePosts = await repo.getPostsForCompany('vestige');
+    final amwayPosts = await repo.getPostsForCompany('amway');
+    final herbalifePosts = await repo.getPostsForCompany('herbalife');
+
+    expect(vestigePosts.isNotEmpty, isTrue);
+    expect(vestigePosts.every((p) => p.companyId == 'vestige' || p.companyId == 'general'), isTrue);
+    expect(vestigePosts.any((p) => p.hashtags.any((h) => h.contains('Herbalife'))), isFalse);
+
+    expect(amwayPosts.isNotEmpty, isTrue);
+    expect(amwayPosts.every((p) => p.companyId == 'amway' || p.companyId == 'general'), isTrue);
+
+    expect(herbalifePosts.isNotEmpty, isTrue);
+    expect(herbalifePosts.every((p) => p.companyId == 'herbalife' || p.companyId == 'general'), isTrue);
+  });
 }

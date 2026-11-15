@@ -1,3 +1,5 @@
+import 'package:mlmbuddy/core/utils/instagram_helper.dart';
+
 enum SocialPostCategory {
   mondayMotivation,
   transformationTuesday,
@@ -38,8 +40,12 @@ class SocialPost {
   });
 
   String compileCaption({required String distributorName, String? customLink}) {
-    final text = '$hook\n\n$bodyTemplate\n\n$callToAction\n\nDM me or check link in bio: ${customLink ?? "https://mlmbuddy.app/book/@$distributorName"}\n\n${hashtags.join(' ')}';
-    return text;
+    return InstagramHelper.buildPostCaption(
+      message: '$hook\n\n$bodyTemplate\n\n$callToAction',
+      hashtags: hashtags,
+      distributorName: distributorName,
+      bookingLink: customLink,
+    );
   }
 
   SocialPost copyWith({

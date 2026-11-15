@@ -139,12 +139,19 @@ class ContactProvider extends ChangeNotifier {
     final cleanIncoming = phone.replaceAll(RegExp(r'\D'), '');
     final existingIndex = _contacts.indexWhere((c) {
       final cleanExisting = c.phone.replaceAll(RegExp(r'\D'), '');
+      if (cleanIncoming.isEmpty || cleanExisting.isEmpty) {
+        return false;
+      }
+      if (cleanIncoming.length < 10 || cleanExisting.length < 10) {
+        return cleanIncoming == cleanExisting;
+      }
       return cleanExisting.endsWith(cleanIncoming) || cleanIncoming.endsWith(cleanExisting);
     });
 
     if (existingIndex != -1) {
       final existing = _contacts[existingIndex];
       final updated = existing.copyWith(
+        email: existing.email ?? email,
         notes: '${existing.notes}\n[Appointment Booked]: $notes',
         nextActionDue: slotTime,
         warmth: WarmthLevel.hot, // They booked an appointment - they are hot!

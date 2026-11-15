@@ -108,12 +108,83 @@ class MockSocialContentRepository implements SocialContentRepository {
         mediaUrl: 'https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=800&q=80',
         suggestedTime: '06:00 PM',
       ),
+
+      // Vestige Posts
+      const SocialPost(
+        id: 'post-vestige-mon-1',
+        companyId: 'vestige',
+        dayOfWeek: 1,
+        category: SocialPostCategory.mondayMotivation,
+        title: 'Vestige Morning Immunity: Spirulina Boost',
+        hook: '🌿 Natural vitality begins with pure green nutrition.',
+        bodyTemplate: 'Supercharge your mornings with Vestige Spirulina—nature’s richest source of organic protein, iron, and daily antioxidants. Keep your family energetic all day.',
+        callToAction: 'Message me or tap the link to get your monthly wellness pack!',
+        hashtags: ['#VestigeMarketing', '#VestigeSpirulina', '#DailyWellness', '#HealthyLiving', '#ImmunityBoost'],
+        mediaUrl: 'https://images.unsplash.com/photo-1540420773420-3366772f4999?auto=format&fit=crop&w=800&q=80',
+        suggestedTime: '08:30 AM',
+      ),
+      const SocialPost(
+        id: 'post-vestige-thu-1',
+        companyId: 'vestige',
+        dayOfWeek: 4,
+        category: SocialPostCategory.opportunityThursday,
+        title: 'Vestige Atmanirbhar Success Plan',
+        hook: '🚀 Build financial freedom on your own terms with India’s leading direct selling team.',
+        bodyTemplate: 'Learn how thousands of passionate entrepreneurs are building passive monthly royalty income with Vestige products. Zero inventory risk, full mentoring.',
+        callToAction: 'DM "VESTIGE" or book a 15-minute business orientation with me today!',
+        hashtags: ['#VestigeSuccess', '#AtmanirbharPlan', '#DirectSellingIndia', '#PassiveIncome', '#Entrepreneurship'],
+        mediaUrl: 'https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=800&q=80',
+        suggestedTime: '07:00 PM',
+      ),
+
+      // Amway Posts
+      const SocialPost(
+        id: 'post-amway-mon-1',
+        companyId: 'amway',
+        dayOfWeek: 1,
+        category: SocialPostCategory.mondayMotivation,
+        title: 'Amway Nutrilite: Optimal Health Daily',
+        hook: '🌱 From seed to supplement, pure plant power in every tablet.',
+        bodyTemplate: 'Fuel your active lifestyle with Nutrilite All Plant Protein and Daily Multivitamins. Certified organic farming with clinical science.',
+        callToAction: 'Book your free nutritional assessment today through the link in my bio!',
+        hashtags: ['#AmwayNutrilite', '#OptimalHealth', '#PlantBasedProtein', '#LiveHealthy', '#NutriliteDaily'],
+        mediaUrl: 'https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?auto=format&fit=crop&w=800&q=80',
+        suggestedTime: '08:30 AM',
+      ),
+      const SocialPost(
+        id: 'post-amway-thu-1',
+        companyId: 'amway',
+        dayOfWeek: 4,
+        category: SocialPostCategory.opportunityThursday,
+        title: 'Amway Business Owner Journey',
+        hook: '💼 Partner with the world’s #1 direct selling enterprise.',
+        bodyTemplate: 'Step into global entrepreneurship with world-class nutrition, beauty, and home essentials. Be your own boss with proven training.',
+        callToAction: 'Tap my link to discover how you can start your ABO journey this week!',
+        hashtags: ['#AmwayOpportunity', '#BeYourOwnBoss', '#EntrepreneurLifestyle', '#GlobalBusiness', '#ABO'],
+        mediaUrl: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=800&q=80',
+        suggestedTime: '07:00 PM',
+      ),
+
+      // General Direct Selling Posts
+      const SocialPost(
+        id: 'post-gen-wed-1',
+        companyId: 'general',
+        dayOfWeek: 3,
+        category: SocialPostCategory.wellnessWednesday,
+        title: 'Consistency Beats Motivation Every Time',
+        hook: '💡 1% better every single day creates 37x growth in a year.',
+        bodyTemplate: 'Stay hydrated, keep moving, and feed your mind with inspiring ideas. Small habits compound into extraordinary health and wealth.',
+        callToAction: 'Double tap if you are committed to your weekly goals!',
+        hashtags: ['#DailyHabits', '#GrowthMindset', '#SelfImprovement', '#WellnessJourney', '#DisciplineEqualsFreedom'],
+        mediaUrl: 'https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=800&q=80',
+        suggestedTime: '01:00 PM',
+      ),
     ]);
   }
 
   @override
   Future<List<SocialPost>> getPostsForCompany(String companyId) async {
-    return _posts.where((p) => p.companyId == companyId || p.companyId == 'herbalife').toList();
+    return _posts.where((p) => p.companyId == companyId || p.companyId == 'general').toList();
   }
 
   @override

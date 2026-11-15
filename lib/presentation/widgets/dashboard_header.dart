@@ -160,7 +160,14 @@ class _StatBadge extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text(label, style: AppTypography.label.copyWith(color: color, fontSize: 10)),
+            Flexible(
+              child: Text(
+                label,
+                style: AppTypography.label.copyWith(color: color, fontSize: 10),
+                overflow: TextOverflow.ellipsis,
+              ),
+            ),
+            const SizedBox(width: 4),
             Text(value, style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 12)),
           ],
         ),

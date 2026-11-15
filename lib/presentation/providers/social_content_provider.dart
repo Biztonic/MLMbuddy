@@ -10,7 +10,6 @@ class SocialContentProvider extends ChangeNotifier {
   String _companyId = 'herbalife';
   final String _distributorName = 'alex_herba';
   SocialPostCategory? _selectedCategory;
-  int _postsPublishedToday = 0;
 
   SocialContentProvider(this._repository);
 
@@ -19,8 +18,8 @@ class SocialContentProvider extends ChangeNotifier {
   String get companyId => _companyId;
   String get distributorName => _distributorName;
   SocialPostCategory? get selectedCategory => _selectedCategory;
-  int get postsPublishedToday => _postsPublishedToday;
-  bool get isDailyPostPublished => _postsPublishedToday > 0;
+  int get postsPublishedToday => _posts.where((p) => p.isPublishedToday).length;
+  bool get isDailyPostPublished => _posts.any((p) => p.isPublishedToday);
 
   SocialPost? get todayPost {
     if (_posts.isEmpty) return null;
@@ -53,7 +52,6 @@ class SocialContentProvider extends ChangeNotifier {
 
   Future<void> markAsPublished(String postId) async {
     await _repository.markPostPublished(postId);
-    _postsPublishedToday++;
     await loadPosts(_companyId);
   }
 }

@@ -40,6 +40,7 @@ class SocialPostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final surfaceColor = Theme.of(context).cardTheme.color ?? Theme.of(context).colorScheme.surface;
 
     return Container(
@@ -48,7 +49,7 @@ class SocialPostCard extends StatelessWidget {
         color: surfaceColor,
         borderRadius: AppRadius.roundedLg,
         border: Border.all(
-          color: isFeatured ? AppColors.instagram : AppColors.borderLight,
+          color: isFeatured ? AppColors.instagram : (isDark ? AppColors.borderDark : AppColors.borderLight),
           width: isFeatured ? 1.5 : 1,
         ),
         boxShadow: isFeatured
@@ -75,13 +76,13 @@ class SocialPostCard extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                       decoration: BoxDecoration(
-                        color: isFeatured ? AppColors.instagram : AppColors.slate100,
+                        color: isFeatured ? AppColors.instagram : (isDark ? AppColors.slate800 : AppColors.slate100),
                         borderRadius: AppRadius.roundedFull,
                       ),
                       child: Text(
                         _weekdayName(post.dayOfWeek).toUpperCase(),
                         style: AppTypography.label.copyWith(
-                          color: isFeatured ? Colors.white : AppColors.slate700,
+                          color: isFeatured ? Colors.white : (isDark ? AppColors.slate300 : AppColors.slate700),
                           fontSize: 10,
                         ),
                       ),
@@ -89,7 +90,7 @@ class SocialPostCard extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text(
                       'Suggested: ${post.suggestedTime}',
-                      style: const TextStyle(fontSize: 11, color: AppColors.slate500),
+                      style: TextStyle(fontSize: 11, color: isDark ? AppColors.slate400 : AppColors.slate500),
                     ),
                   ],
                 ),
@@ -97,16 +98,20 @@ class SocialPostCard extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(
-                      color: AppColors.emerald50,
+                      color: isDark ? AppColors.emerald900.withAlpha(120) : AppColors.emerald50,
                       borderRadius: AppRadius.roundedFull,
                     ),
-                    child: const Row(
+                    child: Row(
                       children: [
-                        Icon(Icons.check_circle_rounded, size: 12, color: AppColors.emerald600),
-                        SizedBox(width: 4),
+                        Icon(Icons.check_circle_rounded, size: 12, color: isDark ? AppColors.emerald400 : AppColors.emerald600),
+                        const SizedBox(width: 4),
                         Text(
                           'POSTED',
-                          style: TextStyle(fontSize: 9, fontWeight: FontWeight.w700, color: AppColors.emerald600),
+                          style: TextStyle(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w700,
+                            color: isDark ? AppColors.emerald400 : AppColors.emerald600,
+                          ),
                         ),
                       ],
                     ),
@@ -126,7 +131,7 @@ class SocialPostCard extends StatelessWidget {
                 Text(
                   post.hook,
                   style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.slate700,
+                    color: isDark ? AppColors.slate200 : AppColors.slate700,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -135,7 +140,7 @@ class SocialPostCard extends StatelessWidget {
                   post.bodyTemplate,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontSize: 12, color: AppColors.slate500),
+                  style: TextStyle(fontSize: 12, color: isDark ? AppColors.slate400 : AppColors.slate500),
                 ),
                 const SizedBox(height: 10),
                 Wrap(
@@ -154,19 +159,25 @@ class SocialPostCard extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
-              color: isFeatured ? AppColors.instagram.withAlpha(12) : AppColors.slate50,
+              color: isDark
+                  ? AppColors.slate800.withAlpha(140)
+                  : (isFeatured ? AppColors.instagram.withAlpha(12) : AppColors.slate50),
               borderRadius: const BorderRadius.vertical(bottom: Radius.circular(AppRadius.lg)),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Row(
+                Row(
                   children: [
-                    Icon(Icons.camera_alt_outlined, size: 16, color: AppColors.instagram),
-                    SizedBox(width: 6),
+                    const Icon(Icons.camera_alt_outlined, size: 16, color: AppColors.instagram),
+                    const SizedBox(width: 6),
                     Text(
                       'Ready for Story / Feed',
-                      style: TextStyle(fontSize: 12, color: AppColors.slate600, fontWeight: FontWeight.w500),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: isDark ? AppColors.slate300 : AppColors.slate600,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                   ],
                 ),

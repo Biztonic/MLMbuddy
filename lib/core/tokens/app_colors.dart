@@ -28,8 +28,10 @@ class AppColors {
   static const Color slate100 = Color(0xFFF1F5F9);
   static const Color slate50 = Color(0xFFF8FAFC);
 
+  static const Color emerald900 = Color(0xFF064E3B);
   static const Color emerald600 = Color(0xFF059669);
   static const Color emerald500 = Color(0xFF10B981);
+  static const Color emerald400 = Color(0xFF34D399);
   static const Color emerald100 = Color(0xFFD1FAE5);
   static const Color emerald50 = Color(0xFFECFDF5);
 
