@@ -127,4 +127,45 @@ class ContactProvider extends ChangeNotifier {
     await _repository.addContacts(newLeads);
     await loadContacts();
   }
+
+  Future<void> captureInboundBookingLead({
+    required String name,
+    required String phone,
+    String? email,
+    required String notes,
+    required DateTime slotTime,
+  }) async {
+    // Check if phone number already exists
+    final cleanIncoming = phone.replaceAll(RegExp(r'\D'), '');
+    final existingIndex = _contacts.indexWhere((c) {
+      final cleanExisting = c.phone.replaceAll(RegExp(r'\D'), '');
+      return cleanExisting.endsWith(cleanIncoming) || cleanIncoming.endsWith(cleanExisting);
+    });
+
+    if (existingIndex != -1) {
+      final existing = _contacts[existingIndex];
+      final updated = existing.copyWith(
+        notes: '${existing.notes}\n[Appointment Booked]: $notes',
+        nextActionDue: slotTime,
+        warmth: WarmthLevel.hot, // They booked an appointment - they are hot!
+        stage: existing.stage == PipelineStage.share ? PipelineStage.followUp : existing.stage,
+      );
+      await updateContact(updated);
+    } else {
+      final id = 'inbound_${DateTime.now().microsecondsSinceEpoch}';
+      final newLead = ContactLead(
+        id: id,
+        name: name,
+        phone: phone,
+        email: email,
+        companyId: _currentCompanyId,
+        warmth: WarmthLevel.hot,
+        stage: PipelineStage.followUp,
+        focus: FocusArea.product,
+        notes: '[Public Inbound Booking]: $notes',
+        nextActionDue: slotTime,
+      );
+      await addContact(newLead);
+    }
+  }
 }

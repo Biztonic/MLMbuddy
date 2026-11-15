@@ -4,13 +4,17 @@ import 'package:mlmbuddy/domain/repositories/appointment_repository.dart';
 
 class AppointmentProvider extends ChangeNotifier {
   final AppointmentRepository _repository;
+  final Function(Appointment appointment)? onAppointmentBooked;
 
   List<Appointment> _appointments = [];
   bool _isLoading = false;
   final String _distributorUsername = 'alex_herba';
   int _slotDurationMinutes = 30;
 
-  AppointmentProvider(this._repository) {
+  AppointmentProvider(
+    this._repository, {
+    this.onAppointmentBooked,
+  }) {
     loadAppointments();
   }
 
@@ -58,6 +62,9 @@ class AppointmentProvider extends ChangeNotifier {
 
     await _repository.createAppointment(newAppointment);
     await loadAppointments();
+    if (onAppointmentBooked != null) {
+      await onAppointmentBooked!(newAppointment);
+    }
   }
 
   Future<void> updateStatus(String id, AppointmentStatus status) async {
