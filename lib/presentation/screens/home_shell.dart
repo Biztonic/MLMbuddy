@@ -42,6 +42,7 @@ class _HomeShellState extends State<HomeShell> {
             onToggleTheme: widget.onToggleTheme,
             isDarkMode: widget.isDarkMode,
             onOpenSocialHub: () => setState(() => _currentIndex = 3),
+            showStats: _currentIndex != 0,
           ),
           Expanded(child: screens[_currentIndex]),
         ],

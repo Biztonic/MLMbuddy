@@ -15,12 +15,14 @@ class DashboardHeader extends StatelessWidget {
   final VoidCallback onToggleTheme;
   final bool isDarkMode;
   final VoidCallback? onOpenSocialHub;
+  final bool showStats;
 
   const DashboardHeader({
     super.key,
     required this.onToggleTheme,
     required this.isDarkMode,
     this.onOpenSocialHub,
+    this.showStats = true,
   });
 
   @override
@@ -105,30 +107,32 @@ class DashboardHeader extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.sm),
+            if (showStats) ...[
+              const SizedBox(height: AppSpacing.sm),
 
-            // Quick DMO Momentum Stats Row
-            Row(
-              children: [
-                _StatBadge(
-                  label: 'Outreach',
-                  value: '${outreach.completedToday}/${outreach.queue.length}',
-                  color: AppColors.primary,
-                ),
-                const SizedBox(width: 8),
-                _StatBadge(
-                  label: '📸 Instagram',
-                  value: social.isDailyPostPublished ? 'Done' : 'Pending',
-                  color: social.isDailyPostPublished ? AppColors.emerald600 : AppColors.instagram,
-                ),
-                const SizedBox(width: 8),
-                _StatBadge(
-                  label: '📅 Meets',
-                  value: '${appointments.upcomingAppointments.length}',
-                  color: AppColors.amber600,
-                ),
-              ],
-            ),
+              // Quick DMO Momentum Stats Row
+              Row(
+                children: [
+                  _StatBadge(
+                    label: 'Outreach',
+                    value: '${outreach.completedToday}/${outreach.queue.length}',
+                    color: AppColors.primary,
+                  ),
+                  const SizedBox(width: 8),
+                  _StatBadge(
+                    label: '📸 Instagram',
+                    value: social.isDailyPostPublished ? 'Done' : 'Pending',
+                    color: social.isDailyPostPublished ? AppColors.emerald600 : AppColors.instagram,
+                  ),
+                  const SizedBox(width: 8),
+                  _StatBadge(
+                    label: '📅 Meets',
+                    value: '${appointments.upcomingAppointments.length}',
+                    color: AppColors.amber600,
+                  ),
+                ],
+              ),
+            ],
           ],
         ),
       ),

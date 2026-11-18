@@ -63,6 +63,7 @@ class AppColors {
 
   static const Color surfaceLight = Colors.white;
   static const Color surfaceDark = slate900;
+  static const Color surfaceContainerDark = slate900;
   static const Color backgroundLight = slate50;
   static const Color backgroundDark = slate950;
 

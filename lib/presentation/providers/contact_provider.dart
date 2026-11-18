@@ -38,6 +38,8 @@ class ContactProvider extends ChangeNotifier {
   int get hotCount => _contacts.where((c) => c.warmth == WarmthLevel.hot).length;
   int get warmCount => _contacts.where((c) => c.warmth == WarmthLevel.warm).length;
   int get coldCount => _contacts.where((c) => c.warmth == WarmthLevel.cold).length;
+  int get productCount => _contacts.where((c) => c.focus == FocusArea.product).length;
+  int get businessCount => _contacts.where((c) => c.focus == FocusArea.business).length;
 
   List<ContactLead> get filteredContacts {
     return _contacts.where((c) {
