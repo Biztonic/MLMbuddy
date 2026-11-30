@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "366099038604",
+    "project_id": "mlmbuddy",
+    "storage_bucket": "mlmbuddy.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:366099038604:android:88dbac0f4dc2110f71d6a9",
+        "android_client_info": {
+          "package_name": "com.example.m3expressive"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBqynR21UpnH77sCjnsFI7zQ85Aoe92jUo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

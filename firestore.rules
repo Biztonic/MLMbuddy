@@ -1,0 +1,621 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// 1) Collection: /companies/{companyId}
+//    Document ID: companyId (string)
+//    Description: Direct selling company metadata for selector UI
+//    Access: Read: public/all, Create/Update: auth required (validated), Delete: VIP distributor
+//    Fields:
+//      - id: string (optional, 1..100 chars, must match {companyId})
+//      - name: string (required, 1..150 chars)
+//      - segment: string (optional, <= 200 chars)
+//      - motto: string (optional, <= 300 chars)
+//      - popularProducts: string (optional, <= 500 chars)
+//      - createdAt: timestamp, number, or string (optional, immutable)
+//      - updatedAt: timestamp, number, or string (optional)
+//
+// 2) Collection: /companies/{companyId}/products/{productId}
+//    Document ID: productId (string)
+//    Description: Crowdsourced product catalog per company
+//    Access: Read: public/all, Create/Update: open to distributors (validated), Delete: auth required / VIP
+//    Fields:
+//      - id: string (optional, 1..100 chars)
+//      - companyId: string (optional, must match {companyId})
+//      - company: string (optional, <= 100 chars) [Android]
+//      - title: string (required if 'name' absent, 1..200 chars)
+//      - name: string (required if 'title' absent, 1..200 chars)
+//      - description: string (optional, <= 3000 chars)
+//      - benefits: string (optional, <= 3000 chars) [Android]
+//      - category: string (optional, <= 100 chars)
+//      - price: number (optional, >= 0)
+//      - mrp: number (optional, >= 0)
+//      - dp: number (optional, >= 0) [Android]
+//      - pv: number (optional, >= 0)
+//      - bv: number (optional, >= 0)
+//      - imageUrl: string (optional, empty or valid http/https URL <= 2000 chars)
+//      - sku: string (optional, <= 100 chars)
+//      - tags: list (optional, <= 20 items)
+//      - isVipOnly: bool (optional)
+//      - inStock: bool (optional)
+//      - isVerified: bool (optional) [Android]
+//      - rating: number (optional, 0..5)
+//      - createdAt: timestamp, number, or string (optional, immutable)
+//      - updatedAt: timestamp, number, or string (optional)
+//      - createdBy: string (optional, <= 100 chars)
+//      - updatedBy: string (optional, <= 100 chars) [Android]
+//
+// 3) Collection: /companies/{companyId}/events/{eventId}
+//    Document ID: eventId (string)
+//    Description: Company webinars, Zoom meetings, and WhatsApp sessions
+//    Access: Read: public/all, Create/Update: open to distributors (validated), Delete: auth required
+//    Fields:
+//      - id: string (optional, 1..100 chars)
+//      - companyId: string (optional, must match {companyId})
+//      - company: string (optional, <= 100 chars) [Android]
+//      - title: string (required, 1..200 chars)
+//      - speaker: string (optional, <= 100 chars)
+//      - hostName: string (optional, <= 100 chars) [Android]
+//      - role: string (optional, <= 100 chars)
+//      - platform: string (optional, <= 50 chars)
+//      - meetingType: string (optional, <= 50 chars) [Android]
+//      - meetingUrl: string (optional, empty or valid http/https URL <= 2000 chars)
+//      - joinUrl: string (optional, empty or valid http/https URL <= 2000 chars) [Android]
+//      - description: string (optional, <= 3000 chars)
+//      - dateTime: timestamp, number, or string (optional, <= 100 chars)
+//      - badge: string (optional, <= 50 chars) [Android]
+//      - isLive: bool (optional)
+//      - tags: list (optional, <= 20 items)
+//      - createdAt: timestamp, number, or string (optional, immutable)
+//      - updatedAt: timestamp, number, or string (optional)
+//      - createdBy: string (optional, <= 100 chars)
+//      - authorUid: string (optional, <= 128 chars, immutable) [Android]
+//
+// 4) Collection: /companies/{companyId}/offers/{offerId}
+//    Document ID: offerId (string)
+//    Description: Company promotions, discounts, and consistency schemes
+//    Access: Read: public/all, Create/Update: open to distributors (validated), Delete: auth required
+//    Fields:
+//      - id: string (optional, 1..100 chars)
+//      - companyId: string (optional, must match {companyId})
+//      - company: string (optional, <= 100 chars) [Android]
+//      - title: string (required, 1..200 chars)
+//      - description: string (optional, <= 3000 chars)
+//      - discountTag: string (optional, <= 50 chars)
+//      - offerCode: string (optional, <= 50 chars) [Android]
+//      - validTill: string (optional, <= 100 chars) [Android]
+//      - bonusOrPv: string (optional, <= 200 chars) [Android]
+//      - badge: string (optional, <= 50 chars) [Android]
+//      - imageUrl: string (optional, empty or valid http/https URL <= 2000 chars)
+//      - validUntil: timestamp, number, or string (optional, <= 100 chars)
+//      - shareCount: number (optional, >= 0)
+//      - suggestedScript: string (optional, <= 2000 chars)
+//      - tags: list (optional, <= 20 items)
+//      - createdAt: timestamp, number, or string (optional, immutable)
+//      - updatedAt: timestamp, number, or string (optional)
+//      - createdBy: string (optional, <= 100 chars)
+//      - authorUid: string (optional, <= 128 chars, immutable) [Android]
+//
+// 5) Collection: /companies/{companyId}/catalog_pdfs/{pdfId}
+//    Document ID: pdfId (string)
+//    Description: Published PDF product catalogues and price lists per company
+//    Access: Read: public/all, Create/Update: open to distributors (validated), Delete: auth required
+//    Fields:
+//      - title: string (required, 1..200 chars)
+//      - company: string (optional, <= 100 chars)
+//      - category: string (optional, <= 100 chars)
+//      - pdfUrl: string (required, valid http/https URL <= 2000 chars)
+//      - fileName: string (optional, <= 255 chars)
+//      - fileSizeKb: number (optional, >= 0)
+//      - pageCount: number (optional, >= 0)
+//      - uploadedBy: string (optional, <= 100 chars)
+//      - createdAt: timestamp, number, or string (optional, immutable)
+//      - authorUid: string (optional, <= 128 chars, immutable)
+//
+// 6) Collections: /templates/{templateId} AND /companies/{companyId}/templates/{templateId}
+//    Document ID: templateId (string)
+//    Description: Community social poster and outreach templates (root + company-scoped)
+//    Access: Read: public/all, Create/Update: open to distributors (validated), Delete: auth required
+//    Fields:
+//      - id: string (optional, 1..100 chars) [Web]
+//      - title: string (required, 1..200 chars) [Shared]
+//      - company: string (optional, <= 100 chars) [Android]
+//      - companyId: string (optional, <= 100 chars; must match {companyId} when company-scoped) [Web]
+//      - category: string (optional, <= 100 chars) [Shared]
+//      - headline: string (optional, <= 500 chars) [Android]
+//      - bodyText: string (optional, <= 5000 chars) [Android]
+//      - templateText: string (optional, <= 5000 chars) [Web]
+//      - bodyTemplate: string (optional, <= 5000 chars) [Web]
+//      - stage: string (optional, <= 50 chars) [Web]
+//      - hook: string (optional, <= 500 chars) [Web]
+//      - callToAction: string (optional, <= 500 chars) [Shared]
+//      - primaryColorHex: number (optional, -2147483648..4294967295) [Android]
+//      - hashtags: list (optional, <= 30 items) [Web]
+//      - mediaUrl: string (optional, empty or valid http/https URL <= 2000 chars) [Web]
+//      - attachmentUrl: string (optional, empty or valid http/https URL <= 2000 chars) [Web]
+//      - imageUrl: string (optional, empty, valid http/https URL <= 2000 chars, or compressed data:image/ URI <= 800000 chars) [Shared]
+//      - suggestedTime: string (optional, <= 50 chars) [Web]
+//      - dayOfWeek: number (optional, 1..7) [Web]
+//      - isPublishedToday: bool (optional) [Web]
+//      - authorName: string (optional, <= 100 chars) [Android]
+//      - shareCount: number (optional, >= 0) [Shared]
+//      - tags: list (optional, <= 20 items) [Web]
+//      - createdAt: timestamp, number, or string (optional, immutable) [Shared]
+//      - updatedAt: timestamp, number, or string (optional) [Web]
+//      - createdBy: string (optional, <= 100 chars) [Web]
+//      - authorUid: string (optional, <= 128 chars, immutable) [Android]
+//
+// 7) Collection: /users/{userId} and /users/{userId}/contacts/{contactId}
+//    Document ID: userId / contactId (string)
+//    Description: Private user profile and personal CRM contacts (strictly owner-scoped)
+//    Access: Read/Write: owner only (isOwner(userId)) with schema validation
+//
+// 8) Catch-all: /{document=**}
+//    Description: Default deny for all unspecified collections/documents
+//    Access: Deny all reads and writes
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if client request is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if authenticated user owns the target userId path
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Check if authenticated user has VIP distributor claims or roles
+    function isVipDistributor() {
+      return isAuthenticated() && (
+        request.auth.token.vip == true ||
+        request.auth.token.role == 'vip' ||
+        request.auth.token.role == 'distributor' ||
+        request.auth.token.role == 'admin'
+      );
+    }
+
+    // Verify UID field hasn't been tampered with on create
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        (isAuthenticated() && request.resource.data.uid == request.auth.uid);
+    }
+
+    // Ensure UID field is not modified on update
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        (('uid' in resource.data) && request.resource.data.uid == resource.data.uid);
+    }
+
+    // Validate required fields exist
+    function hasRequiredFields(data, fields) {
+      return data.keys().hasAll(fields);
+    }
+
+    // Validate required http/https URL format and max length
+    function isValidHttpUrl(url, maxLen) {
+      return url is string &&
+        url.size() > 0 &&
+        url.size() <= maxLen &&
+        (url.matches('^https://.*') || url.matches('^http://.*'));
+    }
+
+    // Validate optional URL field (allows omitted, empty string '', or valid http/https URL)
+    function isValidOptionalHttpUrlOrEmpty(data, field, maxLen) {
+      return !(field in data) ||
+        (data[field] is string && (data[field] == '' || isValidHttpUrl(data[field], maxLen)));
+    }
+
+    // Validate template imageUrl (empty '', http/https URL <= 2000 chars, or raster data:image/ URI <= 800000 chars)
+    function isValidTemplateImageUrl(url) {
+      return url is string && (
+        url == '' ||
+        isValidHttpUrl(url, 2000) ||
+        (url.size() <= 800000 && url.matches('(?s)^data:image/(png|jpeg|jpg|webp|gif);base64,.*'))
+      );
+    }
+
+    // Validate optional template imageUrl field
+    function isValidOptionalTemplateImageUrl(data, field) {
+      return !(field in data) || isValidTemplateImageUrl(data[field]);
+    }
+
+    // Validate optional string field length bounds
+    function isValidOptionalString(data, field, minLen, maxLen) {
+      return !(field in data) ||
+        (data[field] is string && data[field].size() >= minLen && data[field].size() <= maxLen);
+    }
+
+    // Validate optional numeric field value bounds
+    function isValidOptionalNumber(data, field, minVal) {
+      return !(field in data) ||
+        (data[field] is number && data[field] >= minVal);
+    }
+
+    // Validate optional list field size bounds
+    function isValidOptionalList(data, field, maxSize) {
+      return !(field in data) ||
+        (data[field] is list && data[field].size() <= maxSize);
+    }
+
+    // Validate optional timestamp, non-negative epoch number, or bounded date string
+    function isValidOptionalTimestampOrNumberOrString(data, field, maxLen) {
+      return !(field in data) ||
+        data[field] is timestamp ||
+        (data[field] is number && data[field] >= 0) ||
+        (data[field] is string && data[field].size() <= maxLen);
+    }
+
+    // Validate optional authorUid (prevents impersonating another user's UID while supporting offline 'anonymous')
+    function isValidAuthorUid(data) {
+      return !('authorUid' in data) || (
+        data.authorUid is string &&
+        data.authorUid.size() <= 128 &&
+        (
+          data.authorUid == 'anonymous' ||
+          data.authorUid == '' ||
+          (isAuthenticated() && data.authorUid == request.auth.uid)
+        )
+      );
+    }
+
+    // Verify immutable field has not been altered or deleted on update
+    function isImmutableUnchanged(field) {
+      return !(field in resource.data) ||
+        ((field in request.resource.data) && request.resource.data[field] == resource.data[field]);
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    // Domain validator for company metadata documents
+    function isValidCompany(companyId, data) {
+      return data.keys().hasOnly([
+        'id', 'name', 'segment', 'motto', 'popularProducts', 'createdAt', 'updatedAt'
+      ]) &&
+        hasRequiredFields(data, ['name']) &&
+        data.name is string && data.name.size() > 0 && data.name.size() <= 150 &&
+        (!('id' in data) || (data.id is string && data.id == companyId && data.id.size() <= 100)) &&
+        isValidOptionalString(data, 'segment', 0, 200) &&
+        isValidOptionalString(data, 'motto', 0, 300) &&
+        isValidOptionalString(data, 'popularProducts', 0, 500) &&
+        isValidOptionalTimestampOrNumberOrString(data, 'createdAt', 50) &&
+        isValidOptionalTimestampOrNumberOrString(data, 'updatedAt', 50);
+    }
+
+    // Ensure immutable company fields remain unaltered on update
+    function areImmutableCompanyFieldsUnchanged() {
+      return isImmutableUnchanged('createdAt') &&
+        isImmutableUnchanged('id');
+    }
+
+    // Domain validator for product catalog items (supports both Android and Web fields)
+    function isValidProduct(companyId, data) {
+      return data.keys().hasOnly([
+        'id', 'companyId', 'company', 'title', 'name', 'description', 'benefits',
+        'category', 'price', 'mrp', 'dp', 'pv', 'bv', 'imageUrl', 'sku', 'tags',
+        'isVipOnly', 'inStock', 'isVerified', 'rating', 'createdAt', 'updatedAt',
+        'createdBy', 'updatedBy'
+      ]) &&
+        ((('title' in data) && data.title is string && data.title.size() > 0 && data.title.size() <= 200) ||
+         (('name' in data) && data.name is string && data.name.size() > 0 && data.name.size() <= 200)) &&
+        isValidOptionalString(data, 'title', 0, 200) &&
+        isValidOptionalString(data, 'name', 0, 200) &&
+        (!('companyId' in data) || (data.companyId is string && data.companyId == companyId)) &&
+        isValidOptionalString(data, 'id', 1, 100) &&
+        isValidOptionalString(data, 'company', 0, 100) &&
+        isValidOptionalString(data, 'description', 0, 3000) &&
+        isValidOptionalString(data, 'benefits', 0, 3000) &&
+        isValidOptionalString(data, 'category', 0, 100) &&
+        isValidOptionalString(data, 'sku', 0, 100) &&
+        isValidOptionalString(data, 'createdBy', 0, 100) &&
+        isValidOptionalString(data, 'updatedBy', 0, 100) &&
+        isValidOptionalNumber(data, 'price', 0) &&
+        isValidOptionalNumber(data, 'mrp', 0) &&
+        isValidOptionalNumber(data, 'dp', 0) &&
+        isValidOptionalNumber(data, 'pv', 0) &&
+        isValidOptionalNumber(data, 'bv', 0) &&
+        (!('rating' in data) || (data.rating is number && data.rating >= 0 && data.rating <= 5)) &&
+        (!('isVipOnly' in data) || data.isVipOnly is bool) &&
+        (!('inStock' in data) || data.inStock is bool) &&
+        (!('isVerified' in data) || data.isVerified is bool) &&
+        isValidOptionalHttpUrlOrEmpty(data, 'imageUrl', 2000) &&
+        isValidOptionalList(data, 'tags', 20) &&
+        isValidOptionalTimestampOrNumberOrString(data, 'createdAt', 50) &&
+        isValidOptionalTimestampOrNumberOrString(data, 'updatedAt', 50);
+    }
+
+    // Ensure immutable product fields remain unaltered on update
+    function areImmutableProductFieldsUnchanged() {
+      return isImmutableUnchanged('createdAt') &&
+        isImmutableUnchanged('companyId') &&
+        isImmutableUnchanged('id');
+    }
+
+    // Domain validator for company webinars and events
+    function isValidEvent(companyId, data) {
+      return data.keys().hasOnly([
+        'id', 'companyId', 'company', 'title', 'speaker', 'hostName', 'role',
+        'platform', 'meetingType', 'meetingUrl', 'joinUrl', 'description',
+        'dateTime', 'badge', 'isLive', 'tags', 'createdAt', 'updatedAt',
+        'createdBy', 'authorUid'
+      ]) &&
+        ('title' in data) && data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+        (!('companyId' in data) || (data.companyId is string && data.companyId == companyId)) &&
+        isValidOptionalString(data, 'id', 1, 100) &&
+        isValidOptionalString(data, 'company', 0, 100) &&
+        isValidOptionalString(data, 'speaker', 0, 100) &&
+        isValidOptionalString(data, 'hostName', 0, 100) &&
+        isValidOptionalString(data, 'role', 0, 100) &&
+        isValidOptionalString(data, 'platform', 0, 50) &&
+        isValidOptionalString(data, 'meetingType', 0, 50) &&
+        isValidOptionalString(data, 'description', 0, 3000) &&
+        isValidOptionalString(data, 'badge', 0, 50) &&
+        isValidOptionalString(data, 'createdBy', 0, 100) &&
+        isValidAuthorUid(data) &&
+        (!('isLive' in data) || data.isLive is bool) &&
+        isValidOptionalHttpUrlOrEmpty(data, 'meetingUrl', 2000) &&
+        isValidOptionalHttpUrlOrEmpty(data, 'joinUrl', 2000) &&
+        isValidOptionalList(data, 'tags', 20) &&
+        isValidOptionalTimestampOrNumberOrString(data, 'dateTime', 100) &&
+        isValidOptionalTimestampOrNumberOrString(data, 'createdAt', 50) &&
+        isValidOptionalTimestampOrNumberOrString(data, 'updatedAt', 50);
+    }
+
+    // Ensure immutable event fields remain unaltered on update
+    function areImmutableEventFieldsUnchanged() {
+      return isImmutableUnchanged('createdAt') &&
+        isImmutableUnchanged('companyId') &&
+        isImmutableUnchanged('id') &&
+        isImmutableUnchanged('authorUid');
+    }
+
+    // Domain validator for company offers and promotions
+    function isValidOffer(companyId, data) {
+      return data.keys().hasOnly([
+        'id', 'companyId', 'company', 'title', 'description', 'discountTag',
+        'offerCode', 'validTill', 'bonusOrPv', 'badge', 'imageUrl', 'validUntil',
+        'shareCount', 'suggestedScript', 'tags', 'createdAt', 'updatedAt',
+        'createdBy', 'authorUid'
+      ]) &&
+        ('title' in data) && data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+        (!('companyId' in data) || (data.companyId is string && data.companyId == companyId)) &&
+        isValidOptionalString(data, 'id', 1, 100) &&
+        isValidOptionalString(data, 'company', 0, 100) &&
+        isValidOptionalString(data, 'description', 0, 3000) &&
+        isValidOptionalString(data, 'discountTag', 0, 50) &&
+        isValidOptionalString(data, 'offerCode', 0, 50) &&
+        isValidOptionalString(data, 'validTill', 0, 100) &&
+        isValidOptionalString(data, 'bonusOrPv', 0, 200) &&
+        isValidOptionalString(data, 'badge', 0, 50) &&
+        isValidOptionalString(data, 'suggestedScript', 0, 2000) &&
+        isValidOptionalString(data, 'createdBy', 0, 100) &&
+        isValidAuthorUid(data) &&
+        isValidOptionalNumber(data, 'shareCount', 0) &&
+        isValidOptionalHttpUrlOrEmpty(data, 'imageUrl', 2000) &&
+        isValidOptionalList(data, 'tags', 20) &&
+        isValidOptionalTimestampOrNumberOrString(data, 'validUntil', 100) &&
+        isValidOptionalTimestampOrNumberOrString(data, 'createdAt', 50) &&
+        isValidOptionalTimestampOrNumberOrString(data, 'updatedAt', 50);
+    }
+
+    // Ensure immutable offer fields remain unaltered on update
+    function areImmutableOfferFieldsUnchanged() {
+      return isImmutableUnchanged('createdAt') &&
+        isImmutableUnchanged('companyId') &&
+        isImmutableUnchanged('id') &&
+        isImmutableUnchanged('authorUid');
+    }
+
+    // Domain validator for published company PDF catalogues
+    function isValidCatalogPdf(data) {
+      return data.keys().hasOnly([
+        'title', 'company', 'category', 'pdfUrl', 'fileName',
+        'fileSizeKb', 'pageCount', 'uploadedBy', 'createdAt', 'authorUid'
+      ]) &&
+        hasRequiredFields(data, ['title', 'pdfUrl']) &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+        isValidHttpUrl(data.pdfUrl, 2000) &&
+        isValidOptionalString(data, 'company', 0, 100) &&
+        isValidOptionalString(data, 'category', 0, 100) &&
+        isValidOptionalString(data, 'fileName', 0, 255) &&
+        isValidOptionalNumber(data, 'fileSizeKb', 0) &&
+        isValidOptionalNumber(data, 'pageCount', 0) &&
+        isValidOptionalString(data, 'uploadedBy', 0, 100) &&
+        isValidOptionalTimestampOrNumberOrString(data, 'createdAt', 50) &&
+        isValidAuthorUid(data);
+    }
+
+    // Ensure immutable PDF catalogue fields remain unaltered on update
+    function areImmutableCatalogPdfFieldsUnchanged() {
+      return isImmutableUnchanged('createdAt') &&
+        isImmutableUnchanged('authorUid');
+    }
+
+    // Domain validator for community social poster and outreach templates (shared Android + Web schema)
+    function isValidTemplate(data) {
+      return data.keys().hasOnly([
+        'id', 'title', 'company', 'companyId', 'category',
+        'headline', 'bodyText', 'templateText', 'bodyTemplate',
+        'stage', 'hook', 'callToAction', 'primaryColorHex',
+        'hashtags', 'mediaUrl', 'attachmentUrl', 'imageUrl',
+        'suggestedTime', 'dayOfWeek', 'isPublishedToday',
+        'authorName', 'shareCount', 'tags',
+        'createdAt', 'updatedAt', 'createdBy', 'authorUid'
+      ]) &&
+        hasRequiredFields(data, ['title']) &&
+        data.title is string && data.title.size() > 0 && data.title.size() <= 200 &&
+        isValidOptionalString(data, 'id', 1, 100) &&
+        isValidOptionalString(data, 'company', 0, 100) &&
+        isValidOptionalString(data, 'companyId', 0, 100) &&
+        isValidOptionalString(data, 'category', 0, 100) &&
+        isValidOptionalString(data, 'headline', 0, 500) &&
+        isValidOptionalString(data, 'bodyText', 0, 5000) &&
+        isValidOptionalString(data, 'templateText', 0, 5000) &&
+        isValidOptionalString(data, 'bodyTemplate', 0, 5000) &&
+        isValidOptionalString(data, 'stage', 0, 50) &&
+        isValidOptionalString(data, 'hook', 0, 500) &&
+        isValidOptionalString(data, 'callToAction', 0, 500) &&
+        (!('primaryColorHex' in data) || (data.primaryColorHex is number && data.primaryColorHex >= -2147483648 && data.primaryColorHex <= 4294967295)) &&
+        isValidOptionalList(data, 'hashtags', 30) &&
+        isValidOptionalHttpUrlOrEmpty(data, 'mediaUrl', 2000) &&
+        isValidOptionalHttpUrlOrEmpty(data, 'attachmentUrl', 2000) &&
+        isValidOptionalTemplateImageUrl(data, 'imageUrl') &&
+        isValidOptionalString(data, 'suggestedTime', 0, 50) &&
+        (!('dayOfWeek' in data) || (data.dayOfWeek is number && data.dayOfWeek >= 1 && data.dayOfWeek <= 7)) &&
+        (!('isPublishedToday' in data) || data.isPublishedToday is bool) &&
+        isValidOptionalString(data, 'authorName', 0, 100) &&
+        isValidOptionalNumber(data, 'shareCount', 0) &&
+        isValidOptionalList(data, 'tags', 20) &&
+        isValidOptionalTimestampOrNumberOrString(data, 'createdAt', 50) &&
+        isValidOptionalTimestampOrNumberOrString(data, 'updatedAt', 50) &&
+        isValidOptionalString(data, 'createdBy', 0, 100) &&
+        isValidAuthorUid(data);
+    }
+
+    // Company-scoped template validator enforcing matching companyId if present
+    function isValidCompanyTemplate(companyId, data) {
+      return isValidTemplate(data) &&
+        (!('companyId' in data) || data.companyId == '' || data.companyId == companyId);
+    }
+
+    // Ensure immutable template fields remain unaltered on update
+    function areImmutableTemplateFieldsUnchanged() {
+      return isImmutableUnchanged('createdAt') &&
+        isImmutableUnchanged('id') &&
+        isImmutableUnchanged('authorUid');
+    }
+
+    // Ensure immutable company-scoped template fields remain unaltered on update
+    function areImmutableCompanyTemplateFieldsUnchanged() {
+      return areImmutableTemplateFieldsUnchanged() &&
+        isImmutableUnchanged('companyId');
+    }
+
+    // Domain validator for owner-scoped user profile documents
+    function isValidUserProfile(userId, data) {
+      return data.keys().hasOnly([
+        'uid', 'name', 'phone', 'rank', 'companyId', 'createdAt', 'updatedAt'
+      ]) &&
+        (!('uid' in data) || data.uid == userId) &&
+        isValidOptionalString(data, 'name', 0, 100) &&
+        isValidOptionalString(data, 'phone', 0, 30) &&
+        isValidOptionalString(data, 'rank', 0, 100) &&
+        isValidOptionalString(data, 'companyId', 0, 100) &&
+        isValidOptionalTimestampOrNumberOrString(data, 'createdAt', 50) &&
+        isValidOptionalTimestampOrNumberOrString(data, 'updatedAt', 50);
+    }
+
+    // Domain validator for owner-scoped CRM contact documents
+    function isValidUserContact(data) {
+      return data.keys().hasOnly([
+        'id', 'name', 'supportingText', 'phone', 'email', 'notes',
+        'isFavorite', 'category', 'warmth', 'stage', 'nextFollowUp',
+        'createdAt', 'updatedAt'
+      ]) &&
+        ('name' in data) && data.name is string && data.name.size() > 0 && data.name.size() <= 150 &&
+        isValidOptionalString(data, 'id', 1, 100) &&
+        isValidOptionalString(data, 'supportingText', 0, 300) &&
+        isValidOptionalString(data, 'phone', 0, 30) &&
+        isValidOptionalString(data, 'email', 0, 200) &&
+        isValidOptionalString(data, 'notes', 0, 3000) &&
+        (!('isFavorite' in data) || data.isFavorite is bool) &&
+        isValidOptionalString(data, 'category', 0, 50) &&
+        isValidOptionalString(data, 'warmth', 0, 30) &&
+        isValidOptionalString(data, 'stage', 0, 50) &&
+        isValidOptionalString(data, 'nextFollowUp', 0, 100) &&
+        isValidOptionalTimestampOrNumberOrString(data, 'createdAt', 50) &&
+        isValidOptionalTimestampOrNumberOrString(data, 'updatedAt', 50);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // 1) Company profile metadata: public read for selector UI, auth create/update, VIP delete
+    match /companies/{companyId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && isValidCompany(companyId, request.resource.data);
+      allow update: if isAuthenticated() && isValidCompany(companyId, request.resource.data) && areImmutableCompanyFieldsUnchanged();
+      allow delete: if isVipDistributor();
+    }
+
+    // 2) Crowdsourced product catalog per company
+    match /companies/{companyId}/products/{productId} {
+      allow read: if true;
+      allow create: if isValidProduct(companyId, request.resource.data);
+      allow update: if isValidProduct(companyId, request.resource.data) && areImmutableProductFieldsUnchanged();
+      allow delete: if isVipDistributor() || isAuthenticated();
+    }
+
+    // 3) Company webinars and Zoom/WhatsApp events
+    match /companies/{companyId}/events/{eventId} {
+      allow read: if true;
+      allow create: if isValidEvent(companyId, request.resource.data);
+      allow update: if isValidEvent(companyId, request.resource.data) && areImmutableEventFieldsUnchanged();
+      allow delete: if isAuthenticated();
+    }
+
+    // 4) Company offers and consistency schemes
+    match /companies/{companyId}/offers/{offerId} {
+      allow read: if true;
+      allow create: if isValidOffer(companyId, request.resource.data);
+      allow update: if isValidOffer(companyId, request.resource.data) && areImmutableOfferFieldsUnchanged();
+      allow delete: if isAuthenticated();
+    }
+
+    // 5) Published PDF catalogues per company
+    match /companies/{companyId}/catalog_pdfs/{pdfId} {
+      allow read: if true;
+      allow create: if isValidCatalogPdf(request.resource.data);
+      allow update: if isValidCatalogPdf(request.resource.data) && areImmutableCatalogPdfFieldsUnchanged();
+      allow delete: if isAuthenticated();
+    }
+
+    // 6a) Company-scoped social poster & outreach templates (Android primary sync path)
+    match /companies/{companyId}/templates/{templateId} {
+      allow read: if true;
+      allow create: if isValidCompanyTemplate(companyId, request.resource.data);
+      allow update: if isValidCompanyTemplate(companyId, request.resource.data) && areImmutableCompanyTemplateFieldsUnchanged();
+      allow delete: if isAuthenticated();
+    }
+
+    // 6b) Root community social poster & outreach templates
+    match /templates/{templateId} {
+      allow read: if true;
+      allow create: if isValidTemplate(request.resource.data);
+      allow update: if isValidTemplate(request.resource.data) && areImmutableTemplateFieldsUnchanged();
+      allow delete: if isAuthenticated();
+    }
+
+    // 7) Private owner-scoped user documents and personal CRM contacts
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && uidUnchanged() && isValidUserProfile(userId, request.resource.data);
+      allow update: if isOwner(userId) && uidNotModified() && isValidUserProfile(userId, request.resource.data) && isImmutableUnchanged('createdAt');
+      allow delete: if isOwner(userId);
+
+      match /contacts/{contactId} {
+        allow read: if isOwner(userId);
+        allow create: if isOwner(userId) && isValidUserContact(request.resource.data);
+        allow update: if isOwner(userId) && isValidUserContact(request.resource.data) && isImmutableUnchanged('createdAt') && isImmutableUnchanged('id');
+        allow delete: if isOwner(userId);
+      }
+    }
+
+    // 8) Default deny for all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

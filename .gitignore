@@ -10,11 +10,20 @@
 .svn/
 migrate_working_dir/
 
-# IntelliJ related
+# IntelliJ / Android Studio related
 *.iml
 *.ipr
 *.iws
 .idea/
+.gradle/
+.kotlin/
+local.properties
+keystore.properties
+*.keystore
+*.jks
+*.apk
+*.aab
+**/build/
 
 # Flutter/Dart/Pub related
 **/doc/api/
@@ -27,8 +36,17 @@ migrate_working_dir/
 .pub/
 /build/
 
+# Node / Web build artifacts
+**/node_modules/
+web_app/dist/
+
 # Symbol processing related
 app.*.symbols
 
-# Superpowers scratch
+# Superpowers & local verification scratch artifacts
 .superpowers/
+/*.png
+/*.js
+/hash.txt
+/mlm_buddy_full_platform_m3e.json
+/mlm_buddy_m3e_canvas.json

@@ -1,16 +1,35 @@
-# mlmbuddy
+# MLM Buddy
 
-A new Flutter project.
+Direct Selling CRM, Catalog, Poster Studio, and Objection Handling Suite for Android.
 
-## Getting Started
+## Repository Structure
 
-This project is a starting point for a Flutter application.
+- `android_m3/` — Native Android Jetpack Compose + Material 3 Expressive application (`compileSdk = 35`, `minSdk = 26`, Compose BOM `2024.10.01`, Firebase BOM `33.6.0`).
+- `firestore.rules` — Cloud Firestore security rules covering company catalogs, published PDF brochures, posters/templates, events/offers, and owner-scoped CRM contacts.
+- `storage.rules` — Firebase Storage rules for `/catalog_pdfs/{companyId}/**` and `/posters/{companyId}/**`.
+- `docs/superpowers/` — Design specs and implementation plans.
 
-A few resources to get you started if this is your first Flutter project:
+## Core Features (`android_m3/`)
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+- **Lead CRM & Pipeline Funnel**: Contact management with phone import, warmth/stage filtering, due-today reminders, CSV export, and contact detail workflows.
+- **Product Catalog & PDF Brochures**: Product catalog with 100 PV consistency basket calculator, Customer vs. Team views, plus shared PDF catalogue publishing (Firebase Storage + Firestore) and in-app `PdfRenderer` viewer.
+- **Social Poster Studio**: Community poster templates with device image upload (`GetContent("image/*")`), live dynamic distributor tag overlays (`Name`, `Rank`, `Phone`, `Company`), and composited JPEG sharing via `FileProvider`.
+- **Objection Vault & Events/Offers**: Filterable battlecard scripts with WhatsApp/clipboard sharing plus company webinars and monthly offers.
+- **Full Regional Localization**: Persistent live UI & objection-script switching across 8 languages:
+  - English (`en`)
+  - हिन्दी / Hindi (`hi`)
+  - मराठी / Marathi (`mr`)
+  - ગુજરાતી / Gujarati (`gu`)
+  - ಕನ್ನಡ / Kannada (`kn`)
+  - తెలుగు / Telugu (`te`)
+  - தமிழ் / Tamil (`ta`)
+  - বাংলা / Bengali (`bn`)
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Building the Android App
+
+```bash
+cd android_m3
+./gradlew assembleRelease
+```
+
+> **Release signing**: Place your local `release.keystore` in `android_m3/app/` and configure `android_m3/keystore.properties` (or `RELEASE_STORE_PASSWORD`, `RELEASE_KEY_ALIAS`, and `RELEASE_KEY_PASSWORD` environment variables). Both `keystore.properties` and `*.keystore` are git-ignored; builds fall back to debug signing when absent.
