@@ -162,5 +162,5 @@
   Copy to `d:\MLMBuddy\mlm-buddy-pure-platform-release.apk` and verify non-zero file size.
 - [x] **Step 2: Configure `.gitignore` for clean repo**
   Exclude `build/`, `.gradle/`, `.kotlin/`, `local.properties`, `*.keystore`, `*.jks`, `*.apk`, `node_modules/`, `web_app/dist/`, scratch `.png`/`.js`/`.txt`/`.json` root scripts while keeping `android_m3/` clean source, `firestore.rules`, `storage.rules`, `README.md` / `docs/`.
-- [x] **Step 3: Stage, commit & push to `https://github.com/Biztonic/MLMbuddy.git`**
-  Add remote `origin` (`https://github.com/Biztonic/MLMbuddy.git`), verify `git status`, verify no secrets/keystores/build artifacts are staged, commit, and push cleanly to `origin main`.
+- [ ] **Step 3: Stage, commit & push to `https://github.com/Biztonic/MLMbuddy.git`**
+  Remote `origin` added, clean source committed & merged with `origin/main`; awaiting interactive GitHub sign-in by user to run `git push -u origin main`.
